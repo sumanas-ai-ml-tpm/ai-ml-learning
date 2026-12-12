@@ -29,7 +29,15 @@ Exploring **32K+ Spotify tracks** to see how genres, song length, energy, and da
 📓 [Open the notebook](week1/Week1_Music_Pandas.ipynb)
 
 ## 🛠️ Tools
-Python · Pandas · NumPy · Seaborn · Matplotlib · Google Colab · Jupyter · GitHub
+**Python** (language) · **Google Colab** & **Jupyter** (notebooks) · **GitHub** (version control & hosting) · **Pandas** (data tables) · **NumPy** (fast math) · **Seaborn** & **Matplotlib** (charts) · **Plotly** (interactive dashboards) · 
 
+| **Google Colab** | Free browser-based notebooks with zero setup: popular libraries pre-installed, free GPU/TPU access, auto-save to Google Drive, and built-in Gemini AI help |
+### Why I use Google Colab
+- **Zero setup:** runs in the browser with Pandas, NumPy, PyTorch and TensorFlow already installed
+- **Free cloud hardware:** GPUs and TPUs for training ML models, even from a basic laptop
+- **Easy sharing:** notebooks save to Google Drive and can be shared by link for comments or co-editing
+- **Built-in AI help:** Gemini can generate, explain and debug code inside the notebook
+- **Code + narrative together:** live code, charts and notes in one document
+- **Direct GitHub sync:** File → Save a copy in GitHub publishes notebooks straight to this repo
 ## 🎯 Why a TPM is doing this
 The best TPMs on AI programs understand the data and model trade-offs their teams face. This repo is how I close that gap: by doing the work myself, one project at a time.
