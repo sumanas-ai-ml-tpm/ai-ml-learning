@@ -13,7 +13,7 @@ This repo is where I build hands-on fluency in the tools my engineering partners
 
 | Week | Project | Skills | Status |
 |---|---|---|---|
-| 1 | [How Songs Changed Over the Decades](week1/) | Python, Pandas, NumPy, Seaborn | 🟡 In progress |
+| 1 | [How Songs Changed Over the Decades](week1/) | Python, Pandas, NumPy, Seaborn | ✅ Complete |
 | 2 | Coming soon | | ⚪ Planned |
 
 ### Week 1: How Songs Changed Over the Decades
