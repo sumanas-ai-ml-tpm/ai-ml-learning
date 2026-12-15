@@ -1,0 +1,81 @@
+# AI/ML learning progress log
+
+Paste this file into a new chat to pick up where I left off.
+
+## Setup
+- GitHub: `sumanas-ai-ml-tpm/ai-ml-learning` → `week1/` holds the notebook, dataset, README, dashboard image and `index.html` (interactive dashboard)
+- Colab working copy: https://colab.research.google.com/drive/1HCsux1q_EJ_solsU2fwRc2AF_W1_gRXr
+- Save to GitHub from Colab: File → Save a copy in GitHub → `week1/Week1_Music_Pandas.ipynb`
+- Dataset: TidyTuesday Spotify Songs, a January 2020 snapshot (releases up to early 2020). Spotify closed its audio-features API to new apps in Nov 2024, so newer data with these columns is hard to get.
+
+## Status: Week 1 ✅ complete (Dec 15, 2026) · Next: Week 2 of Ruchi's roadmap
+- 🔗 Live dashboard: https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week1/
+
+### Week 1 days
+| Day | Status |
+|---|---|
+| Monday: load and inspect | ✅ Done |
+| Tuesday: clean | ✅ Done |
+| Wednesday: transform | ✅ Done |
+| Thursday: visualize | ✅ Done |
+| Friday: findings, reflection, README update, GitHub Pages | ✅ Done |
+
+## Key numbers
+- Raw: 32,833 rows × 23 columns
+- 5 rows missing name/artist → removed
+- 4,477 duplicate track IDs on raw data; 4,476 removed after dropping missing rows (one missing-name song appeared twice)
+- 28,352 unique songs after cleaning; 28,217 released 1970–2020 are charted
+- Top artist (raw, with duplicates): Martin Garrix, 161 tracks; 7 of the top 10 are EDM
+- Wednesday: 70% of songs are from the 2010s (19,830); 2020 = 626 songs (data stops Jan 2020)
+- 2,616 songs have popularity 0 → why `pd.cut` bins start at -1
+- 1970s → 2010s: valence 0.61 → 0.47 (median 0.62 in 2000s → 0.47 in 2010s); length 4.3 → 3.6 min (peak 4.47 in 1980s)
+- Genre mix: rock 88.6% of 1970s songs → 6.7% of 2010s; EDM leads the 2010s (23.2%)
+- Genres: rap most danceable (0.716), EDM least acoustic (0.077) and highest energy (0.810, n=4,877), rock least danceable (0.519)
+- Correlation with popularity is weak for every feature (strongest: duration -0.14), so audio features alone can't predict a hit
+- NumPy vs Python loop for z-scores: 33.4 µs vs 5.98 ms → about 179× faster
+
+- Thursday charts: valence flat ~0.6 for 40 years, then drops to ~0.46 after 2010; acousticness 0.30 → ~0.15 by the 1980s; danceability 0.53 → 0.67
+- Song length peaks ~4.6 min (late 1980s), falls steeply after 2012 to ~3.25 min (streaming era)
+- Popularity-tier box plots overlap almost completely (popular songs slightly lower energy, slightly more acoustic)
+- Energy vs loudness: strong positive relationship, same curve for every genre
+- Heatmap: strongest pairs are energy ↔ acousticness (-0.55) and danceability ↔ valence (+0.33)
+- Energy by genre: rock rises over time (~0.6 → 0.85); pop and rap drift down in the late 2010s; EDM highest and steadiest after 2000; early years jumpy (few songs per year)
+
+## Friday findings (written in the notebook)
+1. **Genres shifted:** rock 88.6% of 1970s songs → 6.7% of 2010s; R&B (33.4%) and rap (28.3%) rose in the 1990s; EDM led the 2010s at 23.2%, no genre above 25%.
+2. **Popular tracks:** audio features barely predict popularity (strongest correlations: length -0.14, energy -0.10, acousticness +0.09); box plots overlap almost completely. Popularity likely depends on artist fame, marketing and playlist placement.
+3. **Energy and danceability by year:** danceability rose ~0.53 (early 1970s) → ~0.67 (2020); energy stayed ~0.6–0.75. By genre, rock's energy climbed ~0.6 → 0.85 while pop and rap drifted down in the late 2010s.
+
+## TPM stories from Wednesday
+- **Sample size first:** 70% of data from one decade and a 3-song 1950s group → framed findings "in this dataset" and reported counts beside every average.
+- **Knowing when not to build:** popularity correlations ≤ 0.14 → told stakeholders the data can't support a hit-prediction model and named missing signals (artist fame, marketing, playlist placement).
+- **Reusable tooling:** wrote `summarize(df, col)` once, reused on 3 metrics (like building a standard dashboard instead of one-off reports).
+- **Performance:** vectorized NumPy was ~179× faster than a loop; same result, far less compute.
+
+## TPM stories from Thursday
+- **Smoothing:** 3-year rolling mean so leadership reacts to real shifts, not one-year noise.
+- **Picture over table:** overlapping box plots made "no strong popularity signal" obvious to non-technical stakeholders.
+- **Metric overlap:** heatmap shows which metrics duplicate each other, so a team doesn't track two that say the same thing.
+- **Split the view:** one panel per genre revealed opposite trends (rock up, pop/rap down) hidden in the overall average.
+
+## Decisions
+- **Anomaly:** one 4-second clip ("Hi, How're You Doin'?", DREAMS COME TRUE, 1989) has tempo 0 and most features 0. Root-caused, flagged and kept.
+- **Edge cases:** 25 tracks under 1 minute (interludes, skits, live snippets, ambient). Reviewed and kept: under 0.1% of songs, no effect on results.
+- **Pre-1970:** 135 songs kept in the data but not charted (too few per year).
+- **Small groups:** 1950s = 3 songs (valence std 0.006), so its averages are ignored. Always show count next to a mean.
+- **Mean vs median:** energy median > mean (a few quiet songs pull it down); duration mean > median (a few long songs pull it up).
+
+## Week 1 checklist
+- [x] Monday–Thursday notebook sections and all Try-it exercises
+- [x] Friday: 3 findings and reflection in the notebook
+- [x] Notebook saved to GitHub (`week1/Week1_Music_Pandas.ipynb`)
+- [x] `week1/README.md` updated (findings, 179× NumPy, dashboard link)
+- [x] Main README: Week 1 → ✅ Complete
+- [x] GitHub Pages on → dashboard live
+
+## Optional polish
+- Dashboard footer says clips under 30 seconds were removed, but the notebook kept them (25 tracks under 1 min reviewed and kept). Align the wording.
+
+## Next
+- [ ] Week 2 of Ruchi's roadmap (see Ruchi_8_Week_AI_ML_Roadmap.txt)
+- [ ] Kaggle 5-day GenAI Intensive before Week 5
