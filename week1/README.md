@@ -4,6 +4,24 @@ Exploratory analysis of **32K+ Spotify tracks** (28,352 unique songs after clean
 
 🔗 **[Interactive dashboard](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week1/)** · 📓 [Open the notebook](Week1_Music_Pandas.ipynb)
 
+## 🎯 Goal and success criteria
+
+💼 **Business goal:** help a music or streaming team understand how popular music changed from 1970 to 2020, using data they can trust.
+
+📊 **Data goal:** profile and clean 32K+ Spotify tracks, root-cause anomalies, document data quality, and publish an interactive dashboard.
+
+📋 **Success criteria:**
+
+| Criterion | Target | Result | Met? |
+|---|---|---|---|
+| Data profiled | Rows, columns, missing values and duplicates measured | **32,833** rows × **23** columns, **5** missing, **4,477** duplicate IDs | ✅ |
+| Clean dataset | One row per song, no missing names | **28,352** unique songs | ✅ |
+| Anomalies root-caused | Every outlier explained, not silently dropped | **1** zero-tempo 4-second clip flagged and kept | ✅ |
+| Edge cases reviewed | Unusual records checked and documented | **25** tracks under 1 minute reviewed and kept (under **0.1%**) | ✅ |
+| Scope documented | Clear rules on what is charted | **135** pre-1970 songs kept but not charted, **28,217** charted | ✅ |
+| Findings backed by numbers | Each trend has a measured change | Rock **89%** → **~7%** of songs, length **4.5** → **3.2** min, danceability **0.53** → **0.67** | ✅ |
+| Published | Shareable and interactive | Live dashboard on GitHub Pages | ✅ |
+
 ## How it works
 
 ![Week 1 pipeline](week1_pipeline.png)
