@@ -4,6 +4,24 @@ My first machine learning project: a classifier that predicts which bank loans w
 
 **Notebook:** [Week2_Loan_Default_ML.ipynb](Week2_Loan_Default_ML.ipynb)
 
+##  🎯 Goal and success criteria
+
+💼 **Business goal:** help a bank flag risky loans *before* approval, so it loses less money to defaults without turning away too many good customers.
+
+🤖 **ML goal:** predict whether a loan will default, and choose the model and threshold by business cost, not accuracy alone.
+
+📋 I set these criteria **before** evaluating the models:
+
+| Criterion | Target | Result | Met? |
+|---|---|---|---|
+| Beats the baseline | Better than "approve everyone" (70% accuracy, **0** defaults caught) | **0.736** accuracy, **58** defaults caught | ✅ |
+| Recall | ≥ **70%** of defaults caught | **77.3%** (58 of 75) | ✅ |
+| Precision | ≥ **50%** of flagged loans are real defaults | **54.2%** | ✅ |
+| ROC AUC | ≥ **0.75** | **0.80** | ✅ |
+| Explainable | Top drivers make business sense | Coefficient and importance charts | ✅ |
+| Responsible AI | No sensitive features | Dropped `personal_status` and `foreign_worker` | ✅ |
+| Threshold documented | Chosen by business cost | **0.5** chosen. **0.4** is cost-optimal (**133** vs **134**) but drops precision to **49%**. | ✅ |
+
 ## How it works
 
 ![Week 2 pipeline](week2_pipeline.png)
