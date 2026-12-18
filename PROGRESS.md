@@ -77,5 +77,30 @@ Paste this file into a new chat to pick up where I left off.
 - Dashboard footer says clips under 30 seconds were removed, but the notebook kept them (25 tracks under 1 min reviewed and kept). Align the wording.
 
 ## Next
-- [ ] Week 2 of Ruchi's roadmap (see Ruchi_8_Week_AI_ML_Roadmap.txt)
+
+## Week 2: Loan default classifier ✅
+- German Credit data: 1,000 loans, 21 columns, 30% defaulted
+- Dropped `personal_status` and `foreign_worker` (responsible AI). One-hot encoded → 44 features.
+- Stratified split: 750 train / 250 test. StandardScaler fit on train only.
+- Logistic Regression: accuracy 0.736, precision 0.542, recall 0.773, ROC AUC 0.802 (caught 58 of 75 defaults)
+- Random Forest: accuracy 0.732, recall 0.707, ROC AUC 0.795
+- `class_weight="balanced"` raised caught defaults from 40 to 58
+- Cost model (missed default = 5x a false alarm): 0.4 costs 133, 0.5 costs 134. Chose 0.5 because 0.4 drops precision to 0.492.
+- Quirk: `credit_history_repaid` looks risky only because of its baseline group
+- All 7 success criteria met
+
+## Week 2 checklist
+- [x] Monday–Friday notebook sections and Try-it exercises
+- [x] Goal and success criteria, filled with results
+- [x] Findings and reflection in the notebook
+- [x] Notebook saved to GitHub (`week2/Week2_Loan_Default_ML.ipynb`)
+- [x] `week2/README.md` with goal, criteria, pipeline diagram and results
+- [x] Goal and success criteria added to `week1/README.md`
+- [ ] Main README: Week 2 → ✅ Complete
+
+## Next
+- [ ] Week 3 of Ruchi's roadmap (see Ruchi_8_Week_AI_ML_Roadmap.txt)
 - [ ] Kaggle 5-day GenAI Intensive before Week 5
+
+## 💡 Later: TPM capstone idea
+AI Program Health Briefing. Synthetic Slack, Jira and incident data → exec summary, engineering dashboard and 2-minute audio briefing, with LLM-as-judge fact-checking and human review. Build after Week 8.
