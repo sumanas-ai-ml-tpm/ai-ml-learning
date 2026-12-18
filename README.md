@@ -14,7 +14,8 @@ This repo is where I build hands-on fluency in the tools my engineering partners
 | Week | Project | Skills | Status |
 |---|---|---|---|
 | 1 | [How Songs Changed Over the Decades](week1/) | Python, Pandas, NumPy, Seaborn | ✅ Complete |
-| 2 | Coming soon | | ⚪ Planned |
+| 2 | [Will This Loan Default?](week2/) | Python, scikit-learn, Logistic Regression, Random Forest | ✅ Complete |
+| 3 | Coming soon | | ⚪ Planned |
 
 ### Week 1: How Songs Changed Over the Decades
 Exploring **32K+ Spotify tracks** to see how genres, song length, energy, and danceability have shifted since the 1970s.
