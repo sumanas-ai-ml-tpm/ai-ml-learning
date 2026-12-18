@@ -4,6 +4,34 @@ Exploratory analysis of **32K+ Spotify tracks** (28,352 unique songs after clean
 
 🔗 **[Interactive dashboard](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week1/)** · 📓 [Open the notebook](Week1_Music_Pandas.ipynb)
 
+## How it works
+
+![Week 1 pipeline](week1_pipeline.png)
+
+### Pipeline and tools
+*Built in Python on Google Colab · versioned on GitHub*
+
+```mermaid
+flowchart TB
+    subgraph Q["Make the data trustworthy"]
+        direction LR
+        A["Source<br/>32,833 rows<br/><i>Pandas read_csv</i>"] --> B["Load & inspect<br/>info, describe<br/><i>Pandas</i>"]
+        B --> C["Investigate<br/>tempo = 0 clip<br/><i>Pandas filters</i>"]
+        C --> D["Clean<br/>28,352 songs<br/><i>Pandas, to_datetime</i>"]
+        D --> E["Edge cases<br/>25 reviewed, kept<br/><i>Pandas filters</i>"]
+    end
+    subgraph I["Turn it into insight"]
+        direction LR
+        F["Transform<br/>decades, groupby<br/><i>Pandas, NumPy</i>"] --> G["Visualize<br/>trend charts<br/><i>Seaborn, Matplotlib, Plotly</i>"]
+        G --> H["Publish<br/>live dashboard<br/><i>GitHub Pages</i>"]
+    end
+    Q --> I
+    classDef quality fill:#E1F5EE,stroke:#0F6E56,color:#085041
+    classDef delivery fill:#EEEDFE,stroke:#534AB7,color:#3C3489
+    class A,B,C,D,E quality
+    class F,G,H delivery
+```
+
 ![Week 1 dashboard](week1_dashboard.png)
 
 ## Key findings
