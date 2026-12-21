@@ -11,11 +11,16 @@ This repo is where I build hands-on fluency in the tools my engineering partners
 
 ## 📚 Projects
 
-| Week | Project | Skills | Status |
-|---|---|---|---|
-| 1 | [How Songs Changed Over the Decades](week1/) | Python, Pandas, NumPy, Seaborn | ✅ Complete |
-| 2 | [Will This Loan Default?](week2/) | Python, scikit-learn, Logistic Regression, Random Forest | ✅ Complete |
-| 3 | Coming soon | | ⚪ Planned |
+| Week | Focus area | Project | Skills | Status |
+|---|---|---|---|---|
+| 1 | 📊 Data Analytics | [How Songs Changed Over the Decades](week1/) | Python, Pandas, NumPy, Seaborn | ✅ Complete |
+| 2 | 🤖 Machine Learning (Classification) | [Will This Loan Default?](week2/) | Python, scikit-learn, Logistic Regression, Random Forest | ✅ Complete |
+| 3 | 🏥 Explainable ML | Hospital Readmission Prediction | XGBoost, SHAP, feature engineering | 🔵 In progress |
+| 4 | 🚀 ML Deployment | Salary Prediction App | Streamlit, SHAP | ⚪ Planned |
+| 5 | ✨ GenAI and RAG | Research Paper Assistant | LLM APIs, prompting, embeddings, vector search | ⚪ Planned |
+| 6 | 💡 GenAI Applications | Resume Skill Matcher | LLM apps, document parsing | ⚪ Planned |
+| 7 | 🧠 AI Agents | Meeting Assistant | Agents, tool use, APIs, memory | ⚪ Planned |
+| 8 | 🏆 Capstone: ML + GenAI + Agents | Smart Career Advisor | End-to-end ML, LLMs and agents | ⚪ Planned |
 
 ### Week 1: How Songs Changed Over the Decades
 Exploring **32K+ Spotify tracks** to see how genres, song length, energy, and danceability have shifted since the 1970s.
