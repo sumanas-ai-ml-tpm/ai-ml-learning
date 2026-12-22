@@ -106,8 +106,8 @@ Data: https://archive.ics.uci.edu/static/public/296/data.csv (load with `low_mem
 | Day | Status |
 |---|---|
 | Monday: load, define target, find the mess | ✅ Done (Dec 21, 2026) |
-| Tuesday: clean, choose features, split train/validation/test | Next |
-| Wednesday: class imbalance, baseline and XGBoost | |
+| Tuesday: clean, choose features, split train/validation/test | ✅ Done (Dec 21, 2026) |
+| Wednesday: class imbalance, baseline and XGBoost | Next |
 | Thursday: evaluate, pick a threshold, explain with SHAP | |
 | Friday: findings, reflection, README, GitHub | |
 
@@ -119,7 +119,19 @@ Data: https://archive.ics.uci.edu/static/public/296/data.csv (load with `low_mem
 - A1Cresult blanks labelled "Not tested": 11.4% readmitted vs 9.7-10.0% for tested (correlation, not causation)
 - 71,518 unique patients; 16,773 have 2+ stays; the most is 40
 
+### Tuesday findings
+- Removed 2,423 stays (1,652 deaths, 771 hospice) → 99,343 stays, 11.4% readmitted
+- Dropped weight, payer_code, encounter_id, readmitted (target leakage), examide and citoglipton (one value only)
+- Blanks labelled "Not tested" (max_glu_serum) or "Unknown" (race, medical_specialty, diagnoses); none left
+- Diagnosis codes (716/748/787) grouped into body systems. Main diagnosis diabetes: 13.1% return; musculoskeletal: 9.5%. "Unknown" is 25% but only 20 stays.
+- Age bands → midpoints; 73 specialties → 11; ID codes treated as categories
+- Ages 20-30 have the highest rate (14.3%), but 10 patients account for 94 of the 236 quick returns
+- 147 features after one-hot encoding
+- Split by patient, 60/20/20: train 59,346 stays (11.1%), validation 20,093 (12.0%), test 19,904 (11.7%); 0 patients in both train and test
+
 ### Week 3 decisions
+- Remove death and hospice stays (hospice is a judgment call)
+- Keep race out of the features, but use it on Thursday to check fairness
 - Drop `weight`; keep `A1Cresult` with a "Not tested" group
 - Split by patient, so nobody is in both train and test (avoids data leakage)
 - Use a separate validation set to pick the threshold (Week 2 compared thresholds on the test set)
