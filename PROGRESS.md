@@ -8,7 +8,7 @@ Paste this file into a new chat to pick up where I left off.
 - Save to GitHub from Colab: File → Save a copy in GitHub → `week1/Week1_Music_Pandas.ipynb`
 - Dataset: TidyTuesday Spotify Songs, a January 2020 snapshot (releases up to early 2020). Spotify closed its audio-features API to new apps in Nov 2024, so newer data with these columns is hard to get.
 
-## Status: Week 1 ✅ complete (Dec 15, 2026) · Next: Week 2 of Ruchi's roadmap
+## Status: Weeks 1 and 2 ✅ complete · Now: Week 3 (hospital readmissions), started Dec 21, 2026
 - 🔗 Live dashboard: https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week1/
 
 ### Week 1 days
@@ -83,7 +83,7 @@ Paste this file into a new chat to pick up where I left off.
 - Dropped `personal_status` and `foreign_worker` (responsible AI). One-hot encoded → 44 features.
 - Stratified split: 750 train / 250 test. StandardScaler fit on train only.
 - Logistic Regression: accuracy 0.736, precision 0.542, recall 0.773, ROC AUC 0.802 (caught 58 of 75 defaults)
-- Random Forest: accuracy 0.732, recall 0.707, ROC AUC 0.795
+- Random Forest (notebook's saved output): accuracy 0.736, recall 0.653, ROC AUC 0.787
 - `class_weight="balanced"` raised caught defaults from 40 to 58
 - Cost model (missed default = 5x a false alarm): 0.4 costs 133, 0.5 costs 134. Chose 0.5 because 0.4 drops precision to 0.492.
 - Quirk: `credit_history_repaid` looks risky only because of its baseline group
@@ -96,10 +96,37 @@ Paste this file into a new chat to pick up where I left off.
 - [x] Notebook saved to GitHub (`week2/Week2_Loan_Default_ML.ipynb`)
 - [x] `week2/README.md` with goal, criteria, pipeline diagram and results
 - [x] Goal and success criteria added to `week1/README.md`
-- [ ] Main README: Week 2 → ✅ Complete
+- [x] Main README: Week 2 → ✅ Complete
+- [ ] `week2/README.md`: Random Forest row doesn't match the notebook output
+
+## Week 3: Hospital readmissions (in progress)
+Notebook: `Week3_Hospital_Readmissions.ipynb` (Colab; save to GitHub as `week3/Week3_Hospital_Readmissions.ipynb`)
+Data: https://archive.ics.uci.edu/static/public/296/data.csv (load with `low_memory=False`)
+
+| Day | Status |
+|---|---|
+| Monday: load, define target, find the mess | ✅ Done (Dec 21, 2026) |
+| Tuesday: clean, choose features, split train/validation/test | Next |
+| Wednesday: class imbalance, baseline and XGBoost | |
+| Thursday: evaluate, pick a threshold, explain with SHAP | |
+| Friday: findings, reflection, README, GitHub | |
+
+### Monday findings
+- 101,766 stays × 50 columns, 130 US hospitals, 1999-2008. Each row is a stay, not a patient.
+- Target = readmitted within 30 days (`<30`): 11.2%. `>30` is 34.9%, `NO` is 53.9%.
+- Baseline "nobody returns" = 88.8% accurate, catches 0. Judge on recall, precision, ROC AUC.
+- Missing: weight 96.9%, max_glu_serum 94.7%, A1Cresult 83.3%, medical_specialty 49.1%, payer_code 39.6%, race 2.2%, diag_3 1.4%, diag_2 0.4%, diag_1 21 rows
+- A1Cresult blanks labelled "Not tested": 11.4% readmitted vs 9.7-10.0% for tested (correlation, not causation)
+- 71,518 unique patients; 16,773 have 2+ stays; the most is 40
+
+### Week 3 decisions
+- Drop `weight`; keep `A1Cresult` with a "Not tested" group
+- Split by patient, so nobody is in both train and test (avoids data leakage)
+- Use a separate validation set to pick the threshold (Week 2 compared thresholds on the test set)
+- Notebook notes are headed "Key findings", not "TPM stories"
 
 ## Next
-- [ ] Week 3 of Ruchi's roadmap (see Ruchi_8_Week_AI_ML_Roadmap.txt)
+- [ ] Week 3 of Ruchi's roadmap, in progress (see Ruchi_8_Week_AI_ML_Roadmap.txt)
 - [ ] Kaggle 5-day GenAI Intensive before Week 5
 
 ## 💡 Later: TPM capstone idea
