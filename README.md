@@ -23,6 +23,9 @@ This repo is where I build hands-on fluency in the tools my engineering partners
 | 8 | 🏆 Capstone: ML + GenAI + Agents | Smart Career Advisor | End-to-end ML, LLMs and agents | ⚪ Planned |
 
 ### Week 1: How Songs Changed Over the Decades
+
+[![Week 1 overview](week1/week1_overview.png)](week1/)
+
 Exploring **32K+ Spotify tracks** to see how genres, song length, energy, and danceability have shifted since the 1970s.
 
 **What I practiced:**
@@ -35,11 +38,17 @@ Exploring **32K+ Spotify tracks** to see how genres, song length, energy, and da
 🔗 [Interactive dashboard](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week1/) · 📓 [Open the notebook](week1/Week1_Music_Pandas.ipynb)
 
 ### Week 2: Will This Loan Default?
+
+[![Week 2 overview](week2/week2_overview.png)](week2/)
+
 A classifier that flags risky loans, with the model and threshold chosen by business cost. Logistic Regression caught **58 of 75** defaults in the test set.
 
 🔗 [Interactive dashboard](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week2/) · 📓 [Open the notebook](week2/Week2_Loan_Default_ML.ipynb)
 
 ### Week 3: Who Will Be Readmitted to Hospital?
+
+[![Week 3 overview](week3/week3_overview.png)](week3/)
+
 A model that flags diabetes patients likely to return to hospital within 30 days, built on **101,766** messy, real hospital stays. On patients it had never seen, it caught **1,412 of 2,334** returns (60.5%).
 
 **What I practiced:**

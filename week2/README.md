@@ -4,7 +4,11 @@ My first machine learning project: a classifier that predicts which bank loans w
 
 🔗 **[Interactive dashboard](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week2/)** · 📓 [Open the notebook](Week2_Loan_Default_ML.ipynb)
 
-##  🎯 Goal and success criteria
+## 👀 Week 2 at a glance
+
+[![Week 2 overview](week2_overview.png)](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week2/)
+
+## 🎯 Goal and success criteria
 
 💼 **Business goal:** help a bank flag risky loans *before* approval, so it loses less money to defaults without turning away too many good customers.
 

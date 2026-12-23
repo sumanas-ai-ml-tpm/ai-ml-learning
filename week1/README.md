@@ -4,6 +4,10 @@ Exploratory analysis of **32K+ Spotify tracks** (28,352 unique songs after clean
 
 🔗 **[Interactive dashboard](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week1/)** · 📓 [Open the notebook](Week1_Music_Pandas.ipynb)
 
+## 👀 Week 1 at a glance
+
+[![Week 1 overview](week1_overview.png)](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week1/)
+
 ## 🎯 Goal and success criteria
 
 💼 **Business goal:** help a music or streaming team understand how popular music changed from 1970 to 2020, using data they can trust.

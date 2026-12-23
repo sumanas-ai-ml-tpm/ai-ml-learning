@@ -4,6 +4,10 @@ A classifier that predicts which diabetes patients will return to hospital withi
 
 🔗 **[Interactive dashboard](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week3/)** · 📓 [Open the notebook](Week3_Hospital_Readmissions.ipynb)
 
+## 👀 Week 3 at a glance
+
+[![Week 3 overview](week3_overview.png)](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week3/)
+
 ## 🎯 Goal and success criteria
 
 💼 **Business goal:** help a hospital spot high-risk patients *before* they go home, so staff can focus follow-up care where it matters most.
