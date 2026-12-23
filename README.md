@@ -32,12 +32,12 @@ Exploring **32K+ Spotify tracks** to see how genres, song length, energy, and da
 - **Aggregation:** `groupby`, `crosstab`, NumPy vectorization
 - **Visualization:** trends by year, genre mix by decade, features by popularity
 
-📓 [Open the notebook](week1/Week1_Music_Pandas.ipynb)
+🔗 [Interactive dashboard](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week1/) · 📓 [Open the notebook](week1/Week1_Music_Pandas.ipynb)
 
 ### Week 2: Will This Loan Default?
 A classifier that flags risky loans, with the model and threshold chosen by business cost. Logistic Regression caught **58 of 75** defaults in the test set.
 
-📓 [Open the notebook](week2/Week2_Loan_Default_ML.ipynb)
+🔗 [Interactive dashboard](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week2/) · 📓 [Open the notebook](week2/Week2_Loan_Default_ML.ipynb)
 
 ### Week 3: Who Will Be Readmitted to Hospital?
 A model that flags diabetes patients likely to return to hospital within 30 days, built on **101,766** messy, real hospital stays. On patients it had never seen, it caught **1,412 of 2,334** returns (60.5%).
@@ -48,7 +48,7 @@ A model that flags diabetes patients likely to return to hospital within 30 days
 - **Imbalance:** weighted models, judged on recall and precision instead of accuracy
 - **Explainability and fairness:** SHAP, plus recall compared across racial groups
 
-📓 [Open the notebook](week3/Week3_Hospital_Readmissions.ipynb)
+🔗 [Interactive dashboard](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week3/) · 📓 [Open the notebook](week3/Week3_Hospital_Readmissions.ipynb)
 
 ## 🛠️ Tools
 **Python** (language) · **Google Colab** & **Jupyter** (notebooks) · **GitHub** (version control & hosting) · **Pandas** (data tables) · **NumPy** (fast math) · **Seaborn** & **Matplotlib** (charts) · **Plotly** (interactive dashboards) · **scikit-learn** & **XGBoost** (machine learning) · **SHAP** (model explanations)

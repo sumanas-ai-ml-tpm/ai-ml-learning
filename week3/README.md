@@ -2,7 +2,7 @@
 
 A classifier that predicts which diabetes patients will return to hospital within 30 days, built on messy, real-world data.
 
-**Notebook:** [Week3_Hospital_Readmissions.ipynb](Week3_Hospital_Readmissions.ipynb)
+🔗 **[Interactive dashboard](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week3/)** · 📓 [Open the notebook](Week3_Hospital_Readmissions.ipynb)
 
 ## 🎯 Goal and success criteria
 
@@ -28,6 +28,8 @@ A classifier that predicts which diabetes patients will return to hospital withi
 
 ## How it works
 
+![Week 3 pipeline](week3_pipeline.png)
+
 ```mermaid
 flowchart LR
     A["1. Raw data<br/>101,766 stays<br/><i>Pandas</i>"] --> B["2. Clean<br/>99,343 stays<br/><i>Pandas</i>"]
@@ -38,6 +40,14 @@ flowchart LR
     F --> G["7. Explain and check<br/>SHAP, fairness"]
     G --> H["8. Final test<br/>used once"]
 ```
+
+[![Week 3 dashboard](week3_dashboard.png)](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week3/)
+
+## Key findings
+- **The model helps, within limits.** On new patients it caught **1,412 of 2,334** returns (**60.5%**), about **50% more** than flagging the same number at random.
+- **Past hospital stays are the strongest signal.** **37%** of stays by patients with 5 or more stays in the past year led to a quick return, against **9%** for patients with none.
+- **Data matters more than the model.** XGBoost beat Logistic Regression only slightly, so better data would probably help more than a more complex model.
+- **Fairness is only partly answered.** Recall was close for the two largest racial groups, but the others had too few returns to judge.
 
 ## Results
 
@@ -62,6 +72,18 @@ It finds about **50% more** returning stays than flagging the same number at ran
 
 Each dot is one hospital stay. Red means a high value and blue means a low value. More hospital stays in the past year push the risk score up the most. SHAP explains what the model used, not what causes a return.
 
+## What I did
+| Step | Work |
+|---|---|
+| Profile | Missing values, repeat patients, and how often patients return |
+| Clean | Removed death and hospice stays, labelled blanks, dropped columns that were mostly empty or gave away the answer |
+| Features | Grouped diagnosis codes into body systems, turned text into 147 number columns |
+| Split | 60/20/20 by patient, so nobody is in two sets |
+| Train | Logistic Regression as a simple first model, then XGBoost, both giving quick returns more weight |
+| Decide | Compared 9 thresholds on the validation set and chose 0.48 |
+| Explain | SHAP for the top drivers, recall by race for fairness |
+| Test | Scored the test set once, after every choice was locked |
+
 ## Limits
 
 - Recall and precision met their targets only narrowly.
@@ -84,6 +106,6 @@ Each dot is one hospital stay. Red means a high value and blue means a low value
 
 ## Tools
 
-Python · Pandas · scikit-learn · XGBoost · SHAP · Google Colab · GitHub
+Python · Pandas · scikit-learn · XGBoost · SHAP · Plotly · Google Colab · GitHub
 
 **Data:** [Diabetes 130-US Hospitals, 1999-2008](https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008) (UCI Machine Learning Repository).

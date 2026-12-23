@@ -9,7 +9,7 @@ Paste this file into a new chat to pick up where I left off.
 - Dataset: TidyTuesday Spotify Songs, a January 2020 snapshot (releases up to early 2020). Spotify closed its audio-features API to new apps in Nov 2024, so newer data with these columns is hard to get.
 
 ## Status: Weeks 1, 2 and 3 ✅ complete · Next: Week 4 (salary prediction app)
-- 🔗 Live dashboard: https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week1/
+- 🔗 Live dashboards: https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week1/ · https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week2/ · https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week3/
 
 ### Week 1 days
 | Day | Status |

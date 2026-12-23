@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who will be readmitted to hospital?</title>
+<meta name="description" content="Interactive dashboard: choose a risk threshold and see how many 30-day hospital returns an XGBoost model catches, what drives it, and how it performs by race.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#191919);--plane:light-dark(#f9f9f9,#0b0b0b);--ink:light-dark(#191919,#efefef);--ink2:light-dark(#666666,#9c9c9c);--grid:light-dark(#e7e7e7,#303030);--base:light-dark(#c2c2c2,#474747);--blue:light-dark(#1f6fc9,#338ced);--good:light-dark(#006c10,#53c556);--bad:light-dark(#a12a2a,#f0a0a0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--plane);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-bottom:18px;color:var(--ink2)}
+a{color:var(--blue)}
+nav b{color:var(--ink)}
+header h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin:0 0 8px;text-wrap:balance;letter-spacing:-.01em}
+header p{color:var(--ink2);margin:0;max-width:75ch}
+.filters{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin:24px 0 14px;padding:14px 16px;background:var(--bg);border:1px solid var(--grid);border-radius:10px;font-size:14px}
+.ctl{display:flex;align-items:center;gap:10px}
+.ctl.wide{flex:1 1 340px}
+.ctl output{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;min-width:3ch}
+input[type=range]{flex:1;min-width:120px;min-height:40px;accent-color:var(--blue)}
+select{font:inherit;font-size:16px;min-height:40px;max-width:100%;padding:0 8px;border-radius:8px;border:1px solid var(--base);background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.reset{margin-left:auto;background:none;border:0;color:var(--blue);font:inherit;cursor:pointer;min-height:40px}
+.say{margin:0 0 14px;max-width:85ch}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--bg);border:1px solid var(--grid);border-radius:10px;padding:14px 16px}
+.tile b{display:block;font-size:clamp(22px,3vw,32px);line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{display:block;font-size:13px;color:var(--ink2);line-height:1.4;margin-top:3px}
+.ok{color:var(--good)!important}.no{color:var(--bad)!important}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--bg);border:1px solid var(--grid);border-radius:10px;padding:16px 16px 6px}
+.card h2,.dq h2{font-size:17px;margin:0 0 2px;line-height:1.3}
+.card p,.dq>p{font-size:13px;color:var(--ink2);margin:0 0 6px}
+.plot{height:330px}
+.feat{float:right;margin-left:8px;font-size:14px}
+.dq{background:var(--bg);border:1px solid var(--grid);border-radius:10px;padding:16px 18px;margin-top:16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--ink2);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--base)}
+td{padding:8px;border-bottom:1px solid var(--grid);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.cur td{font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.tag.rm{background:light-dark(#fde8e8,#3a1e1e);color:var(--bad)}
+.tag.kp{background:light-dark(#e3f4e6,#173322);color:var(--good)}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+footer{color:var(--ink2);font-size:13px;margin-top:18px;max-width:95ch}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.reset{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Dashboards"><a href="../week1/">Week 1: Songs</a> <a href="../week2/">Week 2: Loans</a> <b>Week 3: Hospital</b> <a href="https://github.com/sumanas-ai-ml-tpm/ai-ml-learning/tree/main/week3">Code on GitHub</a></nav>
+<header>
+<h1>Who will be readmitted to hospital?</h1>
+<p>A model scores each diabetes patient's stay for the risk of a return within 30 days. Move the threshold to decide who gets a follow-up, and see how many returns we catch and how much work it creates.</p>
+</header>
+<div class="filters" role="group" aria-label="Controls">
+<div class="ctl wide"><label for="t">Flag a stay at</label><input type="range" id="t" min="0.3" max="0.7" step="0.01" value="0.48"><output id="to" for="t">0.48</output></div>
+<button class="reset" id="reset">Reset to 0.48</button>
+</div>
+<p class="say" id="say" aria-live="polite"></p>
+<div class="tiles">
+<div class="tile"><b id="k1"></b><span>returns caught (recall)</span><span id="k1s"></span></div>
+<div class="tile"><b id="k2"></b><span>flags that are right (precision)</span><span id="k2s"></span></div>
+<div class="tile"><b id="k3"></b><span>stays flagged for follow-up</span><span id="k3s"></span></div>
+<div class="tile"><b id="k4"></b><span>the hit rate of flagging at random</span></div>
+</div>
+<div class="grid">
+<section class="card"><h2>Catching more means more false alarms</h2><p>Recall and precision at every threshold, validation set (20,093 stays)</p><div class="plot" id="p1"></div></section>
+<section class="card"><h2>Past stays are a strong warning sign</h2><p>Share returning within 30 days, by hospital stays in the past year (99,343 stays)</p><div class="plot" id="p2"></div></section>
+<section class="card"><h2>What the model relies on most</h2><p>Average size of each feature's push on the risk score (SHAP, 2,000 stays)</p><div class="plot" id="p3" style="height:360px"></div></section>
+<section class="card"><h2>Does it work equally well for everyone?</h2><p>Recall by race at your threshold. Lines show the approximate 95% range. Gray means too few patients to judge.</p><div class="plot" id="p4" style="height:360px"></div></section>
+</div>
+<section class="dq"><h2>Final exam: patients the model had never seen</h2><p>Test set of 19,904 stays, used once, at the chosen threshold of 0.48. These numbers do not change with the slider.</p><div class="scroll"><table style="min-width:560px"><thead><tr><th>Measure</th><th class="n">Target</th><th class="n">Result</th><th>Met?</th></tr></thead><tbody>
+<tr><td>Recall: returns caught</td><td class="n">at least 60%</td><td class="n">60.5% (1,412 of 2,334)</td><td><span class="tag kp">Met, narrowly</span></td></tr>
+<tr><td>Precision: flags that are right</td><td class="n">at least 17.6% (1.5x the return rate)</td><td class="n">18.0% (1,412 of 7,860)</td><td><span class="tag kp">Met, narrowly</span></td></tr>
+<tr><td>ROC AUC: ranking quality</td><td class="n">at least 0.65</td><td class="n">0.667</td><td><span class="tag kp">Met</span></td></tr></tbody></table></div></section>
+<section class="dq"><h2>Data quality checks</h2><p>What was found in 101,766 hospital stays, and what was done about it</p><div class="scroll"><table style="min-width:600px"><thead><tr><th>Check</th><th class="n">Size</th><th>Decision</th><th>Why</th></tr></thead><tbody>
+<tr><td>Stays ending in death or hospice</td><td class="n">2,423 stays</td><td><span class="tag rm">Removed</span></td><td>Patients who died cannot return. Hospice is a judgment call.</td></tr>
+<tr><td>Weight</td><td class="n">97% blank</td><td><span class="tag rm">Removed</span></td><td>Too little data to use</td></tr>
+<tr><td>A1C blood sugar test</td><td class="n">83% blank</td><td><span class="tag kp">Kept</span></td><td>Blank most likely means "not tested", and that group returns more often</td></tr>
+<tr><td>Patients with more than one stay</td><td class="n">16,773 patients</td><td><span class="tag kp">Kept together</span></td><td>Split by patient, so nobody is in both training and test data</td></tr>
+<tr><td>Race</td><td class="n">2% blank</td><td><span class="tag kp">Fairness check only</span></td><td>Not used to make predictions</td></tr></tbody></table></div></section>
+<section class="dq"><details><summary>See the numbers as a table</summary><div class="scroll"><table style="min-width:480px"><thead><tr><th class="n">Threshold</th><th class="n">Flagged</th><th class="n">Caught</th><th class="n">Recall</th><th class="n">Precision</th></tr></thead><tbody id="tb"></tbody></table></div></details></section>
+<footer>Caveat: this is a learning project, not a tool for real medical decisions. The data is from 1999 to 2008. SHAP shows what the model used, not what causes a return. Data: Diabetes 130-US Hospitals (UCI). Built with Python, XGBoost, SHAP and Plotly by Sumana Sathyanarayana.</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js"></script>
+<script>
+
+const $=id=>document.getElementById(id);
+const dark=matchMedia("(prefers-color-scheme: dark)").matches;
+const T=dark?{ink:"#efefef",ink2:"#9c9c9c",grid:"#303030",base:"#474747",bg:"#191919",a:"#338ced",b:"#e76624",mute:"#474747"}:{ink:"#191919",ink2:"#666666",grid:"#e7e7e7",base:"#c2c2c2",bg:"#ffffff",a:"#257de0",b:"#f47230",mute:"#c2c2c2"};
+const cfg={displayModeBar:false,responsive:true};
+const ax={gridcolor:T.grid,linecolor:T.base,zeroline:false,fixedrange:true};
+const L=o=>({paper_bgcolor:T.bg,plot_bgcolor:T.bg,font:{family:"Inter,system-ui,sans-serif",size:12,color:T.ink2},margin:{l:48,r:16,t:10,b:44},hoverlabel:{bgcolor:T.bg,bordercolor:T.base,font:{color:T.ink,size:13}},showlegend:false,...o,xaxis:{...ax,...(o.xaxis||{})},yaxis:{...ax,...(o.yaxis||{})}});
+const pct=(v,d=0)=>(v*100).toFixed(d)+"%";
+const num=v=>v.toLocaleString("en-US");
+const vline=(x,c)=>({type:"line",x0:x,x1:x,yref:"paper",y0:0,y1:1,line:{color:c||T.ink,width:1.5,dash:"dot"}});
+const lineS=(name,x,y,c,h)=>({type:"scatter",mode:"lines",name,x,y,line:{color:c,width:2.5},hovertemplate:h});
+const dot=(x,y,c)=>({type:"scatter",mode:"markers",x:[x],y:[y],marker:{color:c,size:11,line:{color:T.bg,width:2}},hoverinfo:"skip",showlegend:false});
+function rp(id,t,rows,R,P,tr,tp){
+ const X=rows.map(r=>r[0]),i=rows.findIndex(r=>r[0]===t);
+ Plotly.react(id,[lineS("Recall: share of all cases we catch",X,rows.map(R),T.a,"Recall %{y:.1%}<extra></extra>"),lineS("Precision: share of flags that are right",X,rows.map(P),T.b,"Precision %{y:.1%}<extra></extra>"),dot(t,R(rows[i]),T.a),dot(t,P(rows[i]),T.b)],
+ L({hovermode:"x unified",showlegend:true,legend:{orientation:"h",y:-0.2,x:0},margin:{l:48,r:16,t:10,b:70},shapes:[vline(t),
+  {type:"line",xref:"paper",x0:0,x1:1,y0:tr,y1:tr,line:{color:T.a,width:1,dash:"dash"}},{type:"line",xref:"paper",x0:0,x1:1,y0:tp,y1:tp,line:{color:T.b,width:1,dash:"dash"}}],
+  annotations:[{xref:"paper",x:1,y:tr,text:"recall target",showarrow:false,xanchor:"right",yanchor:"bottom",font:{size:11,color:T.ink2}},{xref:"paper",x:tp<.3?.62:0,y:tp,text:"precision target",showarrow:false,xanchor:tp<.3?"center":"left",yanchor:tp<.3?"top":"bottom",font:{size:11,color:T.ink2}}],
+  yaxis:{range:[0,1],tickformat:".0%"},xaxis:{title:{text:"Threshold",font:{size:12}},tickformat:".2f"}}),cfg);
+}
+function hbar(id,rows,fmt,o){ // rows: [label,value,color,hover]
+ Plotly.react(id,[{type:"bar",orientation:"h",y:rows.map(r=>r[0]),x:rows.map(r=>r[1]),marker:{color:rows.map(r=>r[2])},text:rows.map(r=>fmt(r)),textposition:"outside",cliponaxis:false,textfont:{color:T.ink,size:12},customdata:rows.map(r=>r[3]),hovertemplate:"%{customdata}<extra></extra>"}],L({...o,yaxis:{showgrid:false}}),cfg);
+}
+
+const D={"rows":[[0.3,17745,2330,1764,439,42,17,28,40],[0.31,17362,2303,1743,434,42,16,28,40],[0.32,16900,2278,1723,430,42,16,27,40],[0.33,16415,2248,1702,422,41,16,27,40],[0.34,15888,2202,1666,416,41,14,26,39],[0.35,15383,2161,1642,403,39,14,26,37],[0.36,14834,2110,1607,390,38,14,24,37],[0.37,14251,2065,1575,379,38,14,24,35],[0.38,13725,2028,1549,368,38,14,24,35],[0.39,13131,1982,1514,363,38,14,24,29],[0.4,12525,1941,1482,355,38,14,23,29],[0.41,11936,1899,1451,349,36,13,23,27],[0.42,11338,1855,1416,343,36,13,21,26],[0.43,10732,1804,1380,332,35,12,20,25],[0.44,10210,1754,1340,324,34,12,20,24],[0.45,9644,1687,1287,312,32,12,20,24],[0.46,9148,1627,1239,301,32,12,20,23],[0.47,8651,1564,1196,285,32,10,18,23],[0.48,8182,1518,1158,280,31,10,17,22],[0.49,7754,1469,1123,271,29,9,16,21],[0.5,7329,1421,1082,265,29,9,16,20],[0.51,6875,1370,1045,253,28,9,15,20],[0.52,6449,1329,1017,247,25,8,15,17],[0.53,6055,1277,986,232,22,8,15,14],[0.54,5609,1219,942,222,21,8,14,12],[0.55,5162,1139,879,208,20,8,13,11],[0.56,4766,1082,832,198,20,8,13,11],[0.57,4386,1022,784,189,19,7,13,10],[0.58,4015,963,737,178,19,7,13,9],[0.59,3651,895,695,159,17,4,13,7],[0.6,3341,831,645,146,17,4,13,6],[0.61,3024,786,612,135,17,3,13,6],[0.62,2754,738,575,127,16,2,13,5],[0.63,2507,694,541,119,15,2,13,4],[0.64,2288,655,512,110,15,2,13,3],[0.65,2063,590,455,105,15,2,10,3],[0.66,1860,549,426,97,12,2,9,3],[0.67,1650,510,396,90,11,1,9,3],[0.68,1472,470,369,79,11,1,7,3],[0.69,1301,434,337,76,10,1,7,3],[0.7,1138,393,305,70,8,1,6,3]],"n":20093,"pos":2413,"G":["Caucasian","African American","Hispanic","Asian","Other","Unknown"],"gn":[14964,3842,423,147,285,432],"gp":[1823,459,44,17,28,42],"inp":[[0,66245,5690],[1,18984,2516],[2,7300,1309],[3,3271,688],[4,1574,380],[5,1969,731]],"imp":[["Hospital stays in past year",0.314],["Sent to nursing facility",0.083],["Number of diagnoses",0.072],["Age",0.067],["Days in hospital",0.065],["Sent to rehab facility",0.06],["Number of medications",0.044],["On diabetes medication",0.044],["Emergency visits in past year",0.039],["Number of lab tests",0.036]]};
+const t=$("t"),BASE=D.pos/D.n;
+const wil=(k,n)=>{const z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return[c-h,c+h]};
+function draw(){
+ const v=+(+t.value).toFixed(2),r=D.rows.find(r=>r[0]===v),R=r[2]/D.pos,P=r[2]/r[1],a=R>=.6,b=P>=1.5*BASE;
+ $("to").textContent=v.toFixed(2);
+ $("k1").textContent=pct(R);$("k2").textContent=pct(P,1);$("k3").textContent=num(r[1]);$("k3s").textContent=`${pct(r[1]/D.n)} of all stays`;$("k4").textContent=(P/BASE).toFixed(1)+"x";
+ $("k1s").textContent=a?"✓ meets the 60% target":"✗ misses the 60% target";$("k1s").className=a?"ok":"no";
+ $("k2s").textContent=b?"✓ meets the 18% target":"✗ misses the 18% target";$("k2s").className=b?"ok":"no";
+ $("say").textContent=`At ${v.toFixed(2)}, staff follow up on ${num(r[1])} of ${num(D.n)} stays. That catches ${num(r[2])} of the ${num(D.pos)} returns and misses ${num(D.pos-r[2])}. About ${Math.round((1-P)*100)} of every 100 flags are false alarms.`;
+ rp("p1",v,D.rows,r=>r[2]/D.pos,r=>r[2]/r[1],.6,1.5*BASE);
+ Plotly.react("p2",[{type:"bar",x:D.inp.map(r=>r[0]===5?"5 or more":""+r[0]),y:D.inp.map(r=>r[2]/r[1]),marker:{color:T.a},text:D.inp.map(r=>pct(r[2]/r[1])),textposition:"outside",cliponaxis:false,textfont:{color:T.ink,size:13},customdata:D.inp.map(r=>`${num(r[2])} of ${num(r[1])} stays`),hovertemplate:"%{customdata} led to a return<extra></extra>"}],L({bargap:.4,margin:{l:16,r:16,t:20,b:48},xaxis:{type:"category",title:{text:"Hospital stays in the past year",font:{size:12}}},yaxis:{range:[0,.42],showticklabels:false,showgrid:false}}),cfg);
+ hbar("p3",[...D.imp].reverse().map(([n,w])=>[n,w,T.a,`${n}: average push ${w.toFixed(3)}`]),r=>r[1].toFixed(2),{margin:{l:192,r:16,t:4,b:20},bargap:.35,xaxis:{range:[0,.36],showticklabels:false,showgrid:false}});
+ const g=D.G.map((n,i)=>({n:`${n} (${num(D.gp[i])} returns)`,p:r[3+i]/D.gp[i],k:r[3+i],m:D.gp[i],w:wil(r[3+i],D.gp[i])})).reverse();
+ Plotly.react("p4",[{type:"scatter",mode:"markers+text",y:g.map(o=>o.n),x:g.map(o=>o.p),text:g.map(o=>pct(o.p)),textposition:"top center",textfont:{color:T.ink,size:12},marker:{color:g.map(o=>o.m<100?T.mute:T.a),size:12,line:{color:g.map(o=>o.m<100?T.ink2:T.a),width:1.5}},error_x:{type:"data",symmetric:false,array:g.map(o=>o.w[1]-o.p),arrayminus:g.map(o=>o.p-o.w[0]),color:T.ink2,thickness:1.5,width:4},customdata:g.map(o=>`${o.k} of ${o.m} returns caught<br>Approximate range ${pct(o.w[0])} to ${pct(o.w[1])}`),hovertemplate:"%{customdata}<extra></extra>"}],L({margin:{l:186,r:16,t:10,b:54},xaxis:{range:[0,1.02],tickformat:".0%",title:{text:"Recall",font:{size:12}}},yaxis:{range:[-.5,5.7]}}),cfg);
+ $("tb").innerHTML=D.rows.filter(r=>Math.round(r[0]*100)%5===0||r[0]===v).map(r=>`<tr class="${r[0]===v?"cur":""}"><td class="n">${r[0].toFixed(2)}</td><td class="n">${num(r[1])}</td><td class="n">${num(r[2])}</td><td class="n">${pct(r[2]/D.pos,1)}</td><td class="n">${pct(r[2]/r[1],1)}</td></tr>`).join("");
+}
+t.oninput=draw;$("reset").onclick=()=>{t.value=.48;draw()};
+
+if(window.Plotly)draw();else document.querySelectorAll(".plot").forEach(p=>p.textContent="Charts need an internet connection to load the plotting library.");
+</script>
+</body>
+</html>

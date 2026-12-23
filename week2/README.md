@@ -2,7 +2,7 @@
 
 My first machine learning project: a classifier that predicts which bank loans will default. I chose the model and decision threshold by business cost, not accuracy alone.
 
-**Notebook:** [Week2_Loan_Default_ML.ipynb](Week2_Loan_Default_ML.ipynb)
+🔗 **[Interactive dashboard](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week2/)** · 📓 [Open the notebook](Week2_Loan_Default_ML.ipynb)
 
 ##  🎯 Goal and success criteria
 
@@ -37,6 +37,14 @@ flowchart LR
     G --> H["8. Explain<br/>top drivers<br/><i>Matplotlib</i>"]
 ```
 
+[![Week 2 dashboard](week2_dashboard.png)](https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week2/)
+
+## Key findings
+- **The simpler model won.** Logistic Regression caught **58 of 75** defaults, against 49 for Random Forest, with the same accuracy.
+- **Checking balance matters most.** **49%** of loans with a balance below 0 defaulted, against **12%** with no known checking account.
+- **Bigger and longer loans are riskier.** **52%** of loans over 36 months defaulted, against **21%** of loans up to 12 months.
+- **The threshold is a tradeoff.** Lowering it from 0.5 to 0.4 catches 3 more defaults but flags 14 more good customers.
+
 ## Results
 
 | Model | Accuracy | Precision | Recall | F1 | ROC AUC |
@@ -48,6 +56,19 @@ A model that approves every loan scores **70%** accuracy and catches **0** defau
 
 **Decision:** ship Logistic Regression at threshold **0.5**. It catches **58 of 75** defaults and meets all **7** success criteria. With a missed default costing **5x** a false alarm, threshold 0.4 is slightly cheaper (**133** vs **134**), but it drops precision below 50%.
 
+## What I did
+| Step | Work |
+|---|---|
+| Explore | Measured the 30% default rate, then compared purposes and loan lengths |
+| Prepare | Dropped 2 sensitive columns, one-hot encoded text into 44 features |
+| Split | 750 training and 250 test loans, with the same default rate in both |
+| Train | Logistic Regression and Random Forest, both with balanced weights |
+| Evaluate | Confusion matrix, precision, recall, F1 and ROC AUC |
+| Decide | Compared thresholds with a cost model, where a missed default costs 5x a false alarm |
+| Explain | Charted what pushes risk up or down in each model |
+
+⚠️ **Caveat:** I compared thresholds on the test set, so real results may be a little lower. In Week 3 I used a separate validation set to avoid this.
+
 ## What I learned
 
 - **Accuracy can mislead** on imbalanced data. Recall shows how many defaults the model catches.
@@ -58,6 +79,6 @@ A model that approves every loan scores **70%** accuracy and catches **0** defau
 
 ## Tools
 
-Python · Pandas · NumPy · scikit-learn · Matplotlib · Seaborn · Google Colab · GitHub
+Python · Pandas · NumPy · scikit-learn · Matplotlib · Seaborn · Plotly · Google Colab · GitHub
 
 **Data:** German Credit dataset (UCI), 1,000 loans, 21 columns.

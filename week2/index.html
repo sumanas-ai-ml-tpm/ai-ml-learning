@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will this loan default?</title>
+<meta name="description" content="Interactive dashboard: choose a risk threshold and see the cost of missed loan defaults and false alarms. Machine learning project in Python and scikit-learn.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#191919);--plane:light-dark(#f9f9f9,#0b0b0b);--ink:light-dark(#191919,#efefef);--ink2:light-dark(#666666,#9c9c9c);--grid:light-dark(#e7e7e7,#303030);--base:light-dark(#c2c2c2,#474747);--blue:light-dark(#1f6fc9,#338ced);--good:light-dark(#006c10,#53c556);--bad:light-dark(#a12a2a,#f0a0a0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--plane);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-bottom:18px;color:var(--ink2)}
+a{color:var(--blue)}
+nav b{color:var(--ink)}
+header h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin:0 0 8px;text-wrap:balance;letter-spacing:-.01em}
+header p{color:var(--ink2);margin:0;max-width:75ch}
+.filters{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin:24px 0 14px;padding:14px 16px;background:var(--bg);border:1px solid var(--grid);border-radius:10px;font-size:14px}
+.ctl{display:flex;align-items:center;gap:10px}
+.ctl.wide{flex:1 1 340px}
+.ctl output{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;min-width:3ch}
+input[type=range]{flex:1;min-width:120px;min-height:40px;accent-color:var(--blue)}
+select{font:inherit;font-size:16px;min-height:40px;max-width:100%;padding:0 8px;border-radius:8px;border:1px solid var(--base);background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.reset{margin-left:auto;background:none;border:0;color:var(--blue);font:inherit;cursor:pointer;min-height:40px}
+.say{margin:0 0 14px;max-width:85ch}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--bg);border:1px solid var(--grid);border-radius:10px;padding:14px 16px}
+.tile b{display:block;font-size:clamp(22px,3vw,32px);line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{display:block;font-size:13px;color:var(--ink2);line-height:1.4;margin-top:3px}
+.ok{color:var(--good)!important}.no{color:var(--bad)!important}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--bg);border:1px solid var(--grid);border-radius:10px;padding:16px 16px 6px}
+.card h2,.dq h2{font-size:17px;margin:0 0 2px;line-height:1.3}
+.card p,.dq>p{font-size:13px;color:var(--ink2);margin:0 0 6px}
+.plot{height:330px}
+.feat{float:right;margin-left:8px;font-size:14px}
+.dq{background:var(--bg);border:1px solid var(--grid);border-radius:10px;padding:16px 18px;margin-top:16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--ink2);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--base)}
+td{padding:8px;border-bottom:1px solid var(--grid);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.cur td{font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.tag.rm{background:light-dark(#fde8e8,#3a1e1e);color:var(--bad)}
+.tag.kp{background:light-dark(#e3f4e6,#173322);color:var(--good)}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+footer{color:var(--ink2);font-size:13px;margin-top:18px;max-width:95ch}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.reset{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Dashboards"><a href="../week1/">Week 1: Songs</a> <b>Week 2: Loans</b> <a href="../week3/">Week 3: Hospital</a> <a href="https://github.com/sumanas-ai-ml-tpm/ai-ml-learning/tree/main/week2">Code on GitHub</a></nav>
+<header>
+<h1>Will this loan default?</h1>
+<p>A model scores each loan from 0 to 1 for risk. Move the threshold to decide which loans get flagged, and see what each choice costs the bank. Results are for 250 test loans, 75 of which defaulted.</p>
+</header>
+<div class="filters" role="group" aria-label="Controls">
+<div class="ctl wide"><label for="t">Flag a loan at</label><input type="range" id="t" min="0.2" max="0.8" step="0.01" value="0.5"><output id="to" for="t">0.50</output></div>
+<div class="ctl"><label for="c">A missed default costs</label><select id="c"><option value="2">2x a false alarm</option><option value="3">3x a false alarm</option><option value="5" selected>5x a false alarm</option><option value="10">10x a false alarm</option></select></div>
+<button class="reset" id="reset">Reset</button>
+</div>
+<p class="say" id="say" aria-live="polite"></p>
+<div class="tiles">
+<div class="tile"><b id="k1"></b><span>defaults caught</span><span id="k1s"></span></div>
+<div class="tile"><b id="k2"></b><span>flagged loans that really default</span><span id="k2s"></span></div>
+<div class="tile"><b id="k3"></b><span>good customers flagged by mistake</span></div>
+<div class="tile"><b id="k4"></b><span>cost score</span><span id="k4s"></span></div>
+</div>
+<div class="grid">
+<section class="card"><h2>Catching more means more false alarms</h2><p>Recall and precision at every threshold, Logistic Regression</p><div class="plot" id="p1"></div></section>
+<section class="card"><h2>What each threshold costs</h2><p>Missed defaults times their cost, plus false alarms</p><div class="plot" id="p2"></div></section>
+<section class="card"><h2>What pushes risk up or down</h2><p>Six strongest factors in each direction (model weights, scaled features)</p><div class="plot" id="p3" style="height:380px"></div></section>
+<section class="card"><select class="feat" id="f" aria-label="Group loans by"><option value="checking_balance">Checking balance</option><option value="duration">Loan length</option><option value="purpose">Purpose</option><option value="savings_balance">Savings</option><option value="housing">Housing</option></select><h2>Who defaults most?</h2><p>Default rate, with number of loans in brackets. Dotted line: average, 30%.</p><div class="plot" id="p4" style="height:380px"></div></section>
+</div>
+<section class="dq"><h2>Two models compared</h2><p>Same 250 test loans, threshold 0.50</p><div class="scroll"><table style="min-width:560px"><thead><tr><th>Model</th><th class="n">Accuracy</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">ROC AUC</th><th>Decision</th></tr></thead><tbody>
+<tr><td>Approve everyone (baseline)</td><td class="n">0.700</td><td class="n">none flagged</td><td class="n">0.000</td><td class="n">0.500</td><td>Catches no defaults</td></tr>
+<tr><td>Logistic Regression</td><td class="n">0.736</td><td class="n">0.542</td><td class="n">0.773</td><td class="n">0.802</td><td><span class="tag kp">Chosen</span></td></tr>
+<tr><td>Random Forest</td><td class="n">0.736</td><td class="n">0.551</td><td class="n">0.653</td><td class="n">0.787</td><td>Same accuracy, misses more defaults</td></tr></tbody></table></div></section>
+<section class="dq"><h2>Key decisions</h2><p>What was decided, and why</p><div class="scroll"><table style="min-width:560px"><thead><tr><th>Item</th><th>Decision</th><th>Why</th></tr></thead><tbody>
+<tr><td>Sex, marital status and nationality columns</td><td><span class="tag rm">Removed</span></td><td>A lending model should not use protected characteristics</td></tr>
+<tr><td>Only 30% of loans default</td><td><span class="tag kp">Balanced weights</span></td><td>Raised defaults caught from 40 to 58 of 75</td></tr>
+<tr><td>Threshold</td><td><span class="tag kp">0.50</span></td><td>0.40 costs slightly less (133 vs 134), but under half of its flags are real defaults</td></tr></tbody></table></div></section>
+<section class="dq"><details><summary>See the numbers as a table</summary><div class="scroll"><table style="min-width:480px"><thead><tr><th class="n">Threshold</th><th class="n">Flagged</th><th class="n">Caught</th><th class="n">Missed</th><th class="n">False alarms</th><th class="n">Cost</th></tr></thead><tbody id="tb"></tbody></table></div></details></section>
+<footer>*Compared with loans whose credit history is "critical", a group that defaulted less in this dataset. Weights show patterns in the data, not causes. The threshold was compared on the test loans, so real results may be a little lower. Data: German Credit (UCI), 1,000 loans. Built with Python, scikit-learn and Plotly by Sumana Sathyanarayana.</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js"></script>
+<script>
+
+const $=id=>document.getElementById(id);
+const dark=matchMedia("(prefers-color-scheme: dark)").matches;
+const T=dark?{ink:"#efefef",ink2:"#9c9c9c",grid:"#303030",base:"#474747",bg:"#191919",a:"#338ced",b:"#e76624",mute:"#474747"}:{ink:"#191919",ink2:"#666666",grid:"#e7e7e7",base:"#c2c2c2",bg:"#ffffff",a:"#257de0",b:"#f47230",mute:"#c2c2c2"};
+const cfg={displayModeBar:false,responsive:true};
+const ax={gridcolor:T.grid,linecolor:T.base,zeroline:false,fixedrange:true};
+const L=o=>({paper_bgcolor:T.bg,plot_bgcolor:T.bg,font:{family:"Inter,system-ui,sans-serif",size:12,color:T.ink2},margin:{l:48,r:16,t:10,b:44},hoverlabel:{bgcolor:T.bg,bordercolor:T.base,font:{color:T.ink,size:13}},showlegend:false,...o,xaxis:{...ax,...(o.xaxis||{})},yaxis:{...ax,...(o.yaxis||{})}});
+const pct=(v,d=0)=>(v*100).toFixed(d)+"%";
+const num=v=>v.toLocaleString("en-US");
+const vline=(x,c)=>({type:"line",x0:x,x1:x,yref:"paper",y0:0,y1:1,line:{color:c||T.ink,width:1.5,dash:"dot"}});
+const lineS=(name,x,y,c,h)=>({type:"scatter",mode:"lines",name,x,y,line:{color:c,width:2.5},hovertemplate:h});
+const dot=(x,y,c)=>({type:"scatter",mode:"markers",x:[x],y:[y],marker:{color:c,size:11,line:{color:T.bg,width:2}},hoverinfo:"skip",showlegend:false});
+function rp(id,t,rows,R,P,tr,tp){
+ const X=rows.map(r=>r[0]),i=rows.findIndex(r=>r[0]===t);
+ Plotly.react(id,[lineS("Recall: share of all cases we catch",X,rows.map(R),T.a,"Recall %{y:.1%}<extra></extra>"),lineS("Precision: share of flags that are right",X,rows.map(P),T.b,"Precision %{y:.1%}<extra></extra>"),dot(t,R(rows[i]),T.a),dot(t,P(rows[i]),T.b)],
+ L({hovermode:"x unified",showlegend:true,legend:{orientation:"h",y:-0.2,x:0},margin:{l:48,r:16,t:10,b:70},shapes:[vline(t),
+  {type:"line",xref:"paper",x0:0,x1:1,y0:tr,y1:tr,line:{color:T.a,width:1,dash:"dash"}},{type:"line",xref:"paper",x0:0,x1:1,y0:tp,y1:tp,line:{color:T.b,width:1,dash:"dash"}}],
+  annotations:[{xref:"paper",x:1,y:tr,text:"recall target",showarrow:false,xanchor:"right",yanchor:"bottom",font:{size:11,color:T.ink2}},{xref:"paper",x:tp<.3?.62:0,y:tp,text:"precision target",showarrow:false,xanchor:tp<.3?"center":"left",yanchor:tp<.3?"top":"bottom",font:{size:11,color:T.ink2}}],
+  yaxis:{range:[0,1],tickformat:".0%"},xaxis:{title:{text:"Threshold",font:{size:12}},tickformat:".2f"}}),cfg);
+}
+function hbar(id,rows,fmt,o){ // rows: [label,value,color,hover]
+ Plotly.react(id,[{type:"bar",orientation:"h",y:rows.map(r=>r[0]),x:rows.map(r=>r[1]),marker:{color:rows.map(r=>r[2])},text:rows.map(r=>fmt(r)),textposition:"outside",cliponaxis:false,textfont:{color:T.ink,size:12},customdata:rows.map(r=>r[3]),hovertemplate:"%{customdata}<extra></extra>"}],L({...o,yaxis:{showgrid:false}}),cfg);
+}
+
+const D={"rows":[[0.2,185,70],[0.21,182,70],[0.22,178,69],[0.23,177,69],[0.24,175,68],[0.25,172,67],[0.26,167,67],[0.27,159,65],[0.28,155,65],[0.29,154,65],[0.3,151,65],[0.31,148,65],[0.32,146,64],[0.33,141,64],[0.34,141,64],[0.35,140,64],[0.36,135,63],[0.37,134,63],[0.38,128,62],[0.39,127,62],[0.4,124,61],[0.41,123,61],[0.42,119,60],[0.43,117,59],[0.44,117,59],[0.45,113,59],[0.46,112,59],[0.47,110,59],[0.48,109,58],[0.49,108,58],[0.5,107,58],[0.51,106,58],[0.52,103,58],[0.53,103,58],[0.54,97,57],[0.55,94,56],[0.56,94,56],[0.57,91,54],[0.58,90,54],[0.59,86,52],[0.6,86,52],[0.61,85,52],[0.62,82,52],[0.63,79,52],[0.64,78,51],[0.65,77,50],[0.66,75,49],[0.67,72,47],[0.68,66,42],[0.69,64,41],[0.7,59,37],[0.71,59,37],[0.72,56,34],[0.73,54,34],[0.74,50,33],[0.75,50,33],[0.76,48,32],[0.77,46,30],[0.78,44,29],[0.79,40,26],[0.8,38,26]],"coef":[["No known checking account",-0.672],["Employed 4 to 7 years",-0.357],["No other installment plan",-0.346],["Buying a used car",-0.285],["Savings unknown",-0.254],["Savings over 1,000 DM",-0.221],["Credit history: fully repaid*",0.298],["Longer loan",0.321],["Higher installment rate",0.327],["Bigger loan",0.336],["Renting a home",0.361],["Credit history: repaid*",0.444]],"grp":{"checking_balance":[["Below 0 DM",274,135],["1 to 200 DM",269,105],["Over 200 DM",63,14],["Not known",394,46]],"savings_balance":[["Under 100 DM",603,217],["101 to 500 DM",103,34],["501 to 1,000 DM",63,11],["Over 1,000 DM",48,6],["Not known",183,32]],"purpose":[["Education",50,22],["Others",12,5],["Car (new)",234,89],["Repairs",22,8],["Business",97,34],["Domestic appliances",12,4],["Furniture",181,58],["Radio/tv",280,62],["Car (used)",103,17],["Retraining",9,1]],"housing":[["Lives for free",108,44],["Owns",713,186],["Rents",179,70]],"duration":[["Up to 12 months",359,76],["13 to 24 months",411,122],["25 to 36 months",143,57],["Over 36 months",87,45]]}};
+const POS=75,GOOD=175,t=$("t"),c=$("c"),f=$("f");
+const cost=(r,k)=>(POS-r[2])*k+(r[1]-r[2]);
+function draw(){
+ const v=+(+t.value).toFixed(2),k=+c.value,r=D.rows.find(r=>r[0]===v),fa=r[1]-r[2],miss=POS-r[2];
+ $("to").textContent=v.toFixed(2);
+ $("k1").textContent=`${r[2]} of ${POS}`;$("k2").textContent=pct(r[2]/r[1]);$("k3").textContent=`${fa} of ${GOOD}`;$("k4").textContent=num(cost(r,k));$("k4s").textContent=`${miss} missed × ${k} + ${fa} false alarms`;
+ const a=r[2]/POS>=.7,b=r[2]/r[1]>=.5;
+ $("k1s").textContent=`Recall ${pct(r[2]/POS)} ${a?"✓ meets":"✗ misses"} the 70% target`;$("k1s").className=a?"ok":"no";
+ $("k2s").textContent=`Precision ${b?"✓ meets":"✗ misses"} the 50% target`;$("k2s").className=b?"ok":"no";
+ const m=Math.min(...D.rows.map(r=>cost(r,k))),best=D.rows.filter(r=>cost(r,k)===m)[0];
+ $("say").textContent=`At ${v.toFixed(2)}, the bank flags ${r[1]} of 250 loans, catches ${r[2]} defaults and misses ${miss}. If a missed default costs ${k}x a false alarm, the cheapest threshold is ${best[0].toFixed(2)}.`;
+ rp("p1",v,D.rows,r=>r[2]/POS,r=>r[2]/r[1],.7,.5);
+ Plotly.react("p2",[lineS("Cost",D.rows.map(r=>r[0]),D.rows.map(r=>cost(r,k)),T.a,"Threshold %{x:.2f}<br>Cost %{y}<extra></extra>"),dot(v,cost(r,k),T.a)],
+  L({shapes:[vline(v)],annotations:[{x:best[0],y:m,text:`cheapest: ${m} at ${best[0].toFixed(2)}`,showarrow:true,arrowhead:0,arrowcolor:T.ink2,ax:0,ay:34,font:{color:T.ink,size:12}}],yaxis:{range:[0,Math.max(...D.rows.map(r=>cost(r,k)))*1.08]},xaxis:{title:{text:"Threshold",font:{size:12}},tickformat:".2f"}}),cfg);
+ hbar("p3",D.coef.map(([n,w])=>[n,w,w<0?T.a:T.b,`${n}: ${w>0?"raises":"lowers"} risk (${w.toFixed(2)})`]),r=>(r[1]>0?"+":"−")+Math.abs(r[1]).toFixed(2),{margin:{l:178,r:16,t:4,b:34},bargap:.35,xaxis:{range:[-.85,.62],zeroline:true,zerolinecolor:T.base,title:{text:"← lowers risk   |   raises risk →",font:{size:12}},showticklabels:false}});
+ const G=[...D.grp[f.value]].reverse();
+ hbar("p4",G.map(([n,a,b])=>[`${n} (${a})`,b/a,T.a,`${n}: ${b} of ${a} loans defaulted (${pct(b/a)})`,a]),r=>pct(r[1]),{margin:{l:172,r:16,t:4,b:34},bargap:.35,shapes:[vline(.3,T.ink2)],xaxis:{range:[0,.72],tickformat:".0%"}});
+ $("tb").innerHTML=D.rows.filter(r=>Math.round(r[0]*100)%5===0||r[0]===v).map(r=>`<tr class="${r[0]===v?"cur":""}"><td class="n">${r[0].toFixed(2)}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${POS-r[2]}</td><td class="n">${r[1]-r[2]}</td><td class="n">${cost(r,k)}</td></tr>`).join("");
+}
+t.oninput=c.onchange=f.onchange=draw;
+$("reset").onclick=()=>{t.value=.5;c.value=5;f.value="checking_balance";draw()};
+
+if(window.Plotly)draw();else document.querySelectorAll(".plot").forEach(p=>p.textContent="Charts need an internet connection to load the plotting library.");
+</script>
+</body>
+</html>
