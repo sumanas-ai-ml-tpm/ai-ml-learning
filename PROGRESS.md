@@ -107,8 +107,8 @@ Data: https://archive.ics.uci.edu/static/public/296/data.csv (load with `low_mem
 |---|---|
 | Monday: load, define target, find the mess | ✅ Done (Dec 21, 2026) |
 | Tuesday: clean, choose features, split train/validation/test | ✅ Done (Dec 21, 2026) |
-| Wednesday: class imbalance, baseline and XGBoost | Next |
-| Thursday: evaluate, pick a threshold, explain with SHAP | |
+| Wednesday: class imbalance, baseline and XGBoost | ✅ Done (Dec 22, 2026) |
+| Thursday: evaluate, pick a threshold, explain with SHAP | Next |
 | Friday: findings, reflection, README, GitHub | |
 
 ### Monday findings
@@ -129,7 +129,15 @@ Data: https://archive.ics.uci.edu/static/public/296/data.csv (load with `low_mem
 - 147 features after one-hot encoding
 - Split by patient, 60/20/20: train 59,346 stays (11.1%), validation 20,093 (12.0%), test 19,904 (11.7%); 0 patients in both train and test
 
+### Wednesday findings
+- Imbalance: 8 stays without a quick return for every one with; both models weight quick returns more
+- Validation set, threshold 0.5:
+  - Logistic Regression: accuracy 0.662, precision 0.190, recall 0.556, ROC AUC 0.670
+  - XGBoost: accuracy 0.657, precision 0.194, recall 0.589, ROC AUC 0.679
+- XGBoost catches about 80 more returning stays; the gain is small, so useful signals are probably missing from the data
+
 ### Week 3 decisions
+- Continue with XGBoost, because missing a patient matters most
 - Remove death and hospice stays (hospice is a judgment call)
 - Keep race out of the features, but use it on Thursday to check fairness
 - Drop `weight`; keep `A1Cresult` with a "Not tested" group
