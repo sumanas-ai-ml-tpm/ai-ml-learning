@@ -8,7 +8,7 @@ Paste this file into a new chat to pick up where I left off.
 - Save to GitHub from Colab: File → Save a copy in GitHub → `week1/Week1_Music_Pandas.ipynb`
 - Dataset: TidyTuesday Spotify Songs, a January 2020 snapshot (releases up to early 2020). Spotify closed its audio-features API to new apps in Nov 2024, so newer data with these columns is hard to get.
 
-## Status: Weeks 1 and 2 ✅ complete · Now: Week 3 (hospital readmissions), started Dec 21, 2026
+## Status: Weeks 1, 2 and 3 ✅ complete · Next: Week 4 (salary prediction app)
 - 🔗 Live dashboard: https://sumanas-ai-ml-tpm.github.io/ai-ml-learning/week1/
 
 ### Week 1 days
@@ -97,9 +97,9 @@ Paste this file into a new chat to pick up where I left off.
 - [x] `week2/README.md` with goal, criteria, pipeline diagram and results
 - [x] Goal and success criteria added to `week1/README.md`
 - [x] Main README: Week 2 → ✅ Complete
-- [ ] `week2/README.md`: Random Forest row doesn't match the notebook output
+- [x] `week2/README.md`: Random Forest row now matches the notebook output
 
-## Week 3: Hospital readmissions (in progress)
+## Week 3: Hospital readmissions ✅
 Notebook: `Week3_Hospital_Readmissions.ipynb` (Colab; save to GitHub as `week3/Week3_Hospital_Readmissions.ipynb`)
 Data: https://archive.ics.uci.edu/static/public/296/data.csv (load with `low_memory=False`)
 
@@ -108,8 +108,8 @@ Data: https://archive.ics.uci.edu/static/public/296/data.csv (load with `low_mem
 | Monday: load, define target, find the mess | ✅ Done (Dec 21, 2026) |
 | Tuesday: clean, choose features, split train/validation/test | ✅ Done (Dec 21, 2026) |
 | Wednesday: class imbalance, baseline and XGBoost | ✅ Done (Dec 22, 2026) |
-| Thursday: evaluate, pick a threshold, explain with SHAP | Next |
-| Friday: findings, reflection, README, GitHub | |
+| Thursday: evaluate, pick a threshold, explain with SHAP | ✅ Done (Dec 22, 2026) |
+| Friday: findings, reflection, README, GitHub | ✅ Done (Dec 22, 2026) |
 
 ### Monday findings
 - 101,766 stays × 50 columns, 130 US hospitals, 1999-2008. Each row is a stay, not a patient.
@@ -136,7 +136,15 @@ Data: https://archive.ics.uci.edu/static/public/296/data.csv (load with `low_mem
   - XGBoost: accuracy 0.657, precision 0.194, recall 0.589, ROC AUC 0.679
 - XGBoost catches about 80 more returning stays; the gain is small, so useful signals are probably missing from the data
 
+### Thursday findings
+- Thresholds 0.47 to 0.49 met both validation targets (recall 0.60, precision 0.18)
+- SHAP: hospital stays in the past year is the strongest signal, followed by discharge to a nursing facility, number of diagnoses and age
+- Fairness (validation recall): Caucasian 0.635, African American 0.610; the other groups had only 17 to 44 returns each, too few to judge
+- Final test, used once: recall 0.605, precision 0.180, ROC AUC 0.667; caught 1,412 of 2,334 returns, flagged 7,860 of 19,904 stays
+- All three score targets met, recall and precision only narrowly; about 4 in 5 flags are false alarms
+
 ### Week 3 decisions
+- Threshold 0.48, because it leaves some room on both targets
 - Continue with XGBoost, because missing a patient matters most
 - Remove death and hospice stays (hospice is a judgment call)
 - Keep race out of the features, but use it on Thursday to check fairness
@@ -146,7 +154,8 @@ Data: https://archive.ics.uci.edu/static/public/296/data.csv (load with `low_mem
 - Notebook notes are headed "Key findings", not "TPM stories"
 
 ## Next
-- [ ] Week 3 of Ruchi's roadmap, in progress (see Ruchi_8_Week_AI_ML_Roadmap.txt)
+- [ ] Week 4 of Ruchi's roadmap: salary prediction app (see Ruchi_8_Week_AI_ML_Roadmap.txt)
+- [ ] Interview prep: fine-tune the Week 3 reflection answers in your own words
 - [ ] Kaggle 5-day GenAI Intensive before Week 5
 
 ## 💡 Later: TPM capstone idea

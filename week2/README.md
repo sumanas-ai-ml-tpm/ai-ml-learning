@@ -42,7 +42,7 @@ flowchart LR
 | Model | Accuracy | Precision | Recall | F1 | ROC AUC |
 |---|---|---|---|---|---|
 | **Logistic Regression** | 0.736 | 0.542 | **0.773** | 0.637 | **0.802** |
-| Random Forest | 0.732 | 0.541 | 0.707 | 0.613 | 0.795 |
+| Random Forest | 0.736 | 0.551 | 0.653 | 0.598 | 0.787 |
 
 A model that approves every loan scores **70%** accuracy and catches **0** defaults, so I set success criteria first and used recall and ROC AUC to judge the models.
 

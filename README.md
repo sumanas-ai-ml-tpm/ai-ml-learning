@@ -15,7 +15,7 @@ This repo is where I build hands-on fluency in the tools my engineering partners
 |---|---|---|---|---|
 | 1 | 📊 Data Analytics | [How Songs Changed Over the Decades](week1/) | Python, Pandas, NumPy, Seaborn | ✅ Complete |
 | 2 | 🤖 Machine Learning (Classification) | [Will This Loan Default?](week2/) | Python, scikit-learn, Logistic Regression, Random Forest | ✅ Complete |
-| 3 | 🏥 Explainable ML | Hospital Readmission Prediction | XGBoost, SHAP, feature engineering | 🔵 In progress |
+| 3 | 🏥 Explainable ML | [Who Will Be Readmitted to Hospital?](week3/) | XGBoost, SHAP, feature engineering, fairness check | ✅ Complete |
 | 4 | 🚀 ML Deployment | Salary Prediction App | Streamlit, SHAP | ⚪ Planned |
 | 5 | ✨ GenAI and RAG | Research Paper Assistant | LLM APIs, prompting, embeddings, vector search | ⚪ Planned |
 | 6 | 💡 GenAI Applications | Resume Skill Matcher | LLM apps, document parsing | ⚪ Planned |
@@ -34,10 +34,25 @@ Exploring **32K+ Spotify tracks** to see how genres, song length, energy, and da
 
 📓 [Open the notebook](week1/Week1_Music_Pandas.ipynb)
 
-## 🛠️ Tools
-**Python** (language) · **Google Colab** & **Jupyter** (notebooks) · **GitHub** (version control & hosting) · **Pandas** (data tables) · **NumPy** (fast math) · **Seaborn** & **Matplotlib** (charts) · **Plotly** (interactive dashboards) · 
+### Week 2: Will This Loan Default?
+A classifier that flags risky loans, with the model and threshold chosen by business cost. Logistic Regression caught **58 of 75** defaults in the test set.
 
-| **Google Colab** | Free browser-based notebooks with zero setup: popular libraries pre-installed, free GPU/TPU access, auto-save to Google Drive, and built-in Gemini AI help |
+📓 [Open the notebook](week2/Week2_Loan_Default_ML.ipynb)
+
+### Week 3: Who Will Be Readmitted to Hospital?
+A model that flags diabetes patients likely to return to hospital within 30 days, built on **101,766** messy, real hospital stays. On patients it had never seen, it caught **1,412 of 2,334** returns (60.5%).
+
+**What I practiced:**
+- **Messy data:** columns up to 97% blank, hidden missing values, hundreds of diagnosis codes
+- **Preventing leakage:** split by patient, so nobody is in two sets
+- **Imbalance:** weighted models, judged on recall and precision instead of accuracy
+- **Explainability and fairness:** SHAP, plus recall compared across racial groups
+
+📓 [Open the notebook](week3/Week3_Hospital_Readmissions.ipynb)
+
+## 🛠️ Tools
+**Python** (language) · **Google Colab** & **Jupyter** (notebooks) · **GitHub** (version control & hosting) · **Pandas** (data tables) · **NumPy** (fast math) · **Seaborn** & **Matplotlib** (charts) · **Plotly** (interactive dashboards) · **scikit-learn** & **XGBoost** (machine learning) · **SHAP** (model explanations)
+
 ### Why I use Google Colab
 - **Zero setup:** runs in the browser with Pandas, NumPy, PyTorch and TensorFlow already installed
 - **Free cloud hardware:** GPUs and TPUs for training ML models, even from a basic laptop
@@ -45,5 +60,6 @@ Exploring **32K+ Spotify tracks** to see how genres, song length, energy, and da
 - **Built-in AI help:** Gemini can generate, explain and debug code inside the notebook
 - **Code + narrative together:** live code, charts and notes in one document
 - **Direct GitHub sync:** File → Save a copy in GitHub publishes notebooks straight to this repo
+
 ## 🎯 Why a TPM is doing this
 The best TPMs on AI programs understand the data and model trade-offs their teams face. This repo is how I close that gap: by doing the work myself, one project at a time.
